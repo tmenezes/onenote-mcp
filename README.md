@@ -92,7 +92,7 @@ The first time you ask about OneNote, the AI will guide you through the authenti
 
 ### Prerequisites
 
-- Node.js 16 or higher (install from [nodejs.org](https://nodejs.org/))
+- Node.js 18 or higher (install from [nodejs.org](https://nodejs.org/))
 - An active Microsoft account with access to OneNote
 - Git (install from [git-scm.com](https://git-scm.com/))
 
@@ -103,25 +103,13 @@ git clone https://github.com/yourusername/onenote-mcp.git
 cd onenote-mcp
 ```
 
-### Step 2: Download the TypeScript SDK
-
-This project requires the MCP TypeScript SDK, which needs to be downloaded separately:
-
-```bash
-git clone https://github.com/modelcontextprotocol/typescript-sdk.git
-cd typescript-sdk
-npm install
-npm run build
-cd ..
-```
-
-### Step 3: Install Project Dependencies
+### Step 2: Install Project Dependencies
 
 ```bash
 npm install
 ```
 
-### Step 4: Start the MCP Server
+### Step 3: Start the MCP Server
 
 ```bash
 npm start
@@ -134,7 +122,7 @@ Use the "authenticate" tool to start the authentication flow,
 or use "saveAccessToken" if you already have a token.
 ```
 
-### Step 5: Authenticate Through Your AI Assistant
+### Step 4: Authenticate Through Your AI Assistant
 
 Once the server is running, you can authenticate directly through your AI assistant:
 
@@ -237,6 +225,7 @@ node read-all-pages.js
 - If authentication fails, make sure you're using a modern browser without tracking prevention
 - Try clearing browser cookies and cache
 - If you get "expired_token" errors, restart the authentication process
+- If a token was obtained before the permission change, run `authenticate` again to obtain a token with `Notes.ReadWrite`, which supports personal Microsoft accounts. If you use `npm run auth` while the MCP server is running, restart the server to load the new token.
 
 ### Server Won't Start
 

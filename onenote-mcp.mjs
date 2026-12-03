@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { McpServer } from './typescript-sdk/dist/esm/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@microsoft/microsoft-graph-client';
-import { StdioServerTransport } from './typescript-sdk/dist/esm/server/stdio.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -63,7 +63,7 @@ let graphClient = null;
 
 // Client ID for Microsoft Graph API access
 const clientId = '14d82eec-204b-4c2f-b7e8-296a70dab67e'; // Microsoft Graph Explorer client ID
-const scopes = ['Notes.Read.All', 'Notes.ReadWrite.All', 'User.Read'];
+const scopes = ['Notes.ReadWrite', 'User.Read'];
 
 // Function to ensure Graph client is created
 async function ensureGraphClient() {
@@ -100,8 +100,8 @@ async function ensureGraphClient() {
 }
 
 // Create graph client with device code auth or access token
-async function createGraphClient() {
-  if (accessToken) {
+async function createGraphClient(forceAuthentication = false) {
+  if (accessToken && !forceAuthentication) {
     // Use access token if available
     graphClient = Client.initWithMiddleware({
       authProvider: {
@@ -152,26 +152,15 @@ server.tool(
   "Start the authentication flow with Microsoft Graph",
   async () => {
     try {
-      const result = await createGraphClient();
-      if (result.type === 'device_code') {
-        return { 
-          content: [
-            {
-              type: "text",
-              text: "Authentication started. Please check the console for the URL and code."
-            }
-          ]
-        };
-      } else {
-        return { 
-          content: [
-            {
-              type: "text",
-              text: "Already authenticated with an access token."
-            }
-          ]
-        };
-      }
+      await createGraphClient(true);
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Authentication successful."
+          }
+        ]
+      };
     } catch (error) {
       console.error("Error in authentication:", error);
       throw new Error(`Authentication failed: ${error.message}`);
