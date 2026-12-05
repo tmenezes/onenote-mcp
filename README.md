@@ -118,26 +118,28 @@ npm start
 This will start the MCP server, and you'll see a message:
 ```
 Server started successfully.
-Use the "authenticate" tool to start the authentication flow,
-or use "saveAccessToken" if you already have a token.
+Run "npm run auth" or use the "authenticate" tool if sign-in is required.
 ```
 
-### Step 4: Authenticate Through Your AI Assistant
+### Step 4: Sign in
 
-Once the server is running, you can authenticate directly through your AI assistant:
+Run this command in the server directory, under the same operating-system user that runs the MCP server:
 
-1. In Cursor, Anthropic's Claude Desktop, or any MCP-compatible assistant, ask to authenticate with OneNote:
-   ```
-   Can you authenticate with my OneNote account?
-   ```
+```bash
+npm run auth
+```
 
-2. The AI will trigger the authentication flow and provide you with:
-   - A URL (typically microsoft.com/devicelogin)
-   - A code to enter
+If prompted, open the displayed device-login URL, enter the code, and sign in. The server and scripts subsequently acquire and renew access tokens silently using the protected cache, including after a restart. Sign-in may be required again if Microsoft revokes or expires the refresh credentials or an account policy requires it.
 
-3. Go to the URL, enter the code, and sign in with your Microsoft account
+Alternatively, ask the assistant to use `authenticate`. This tool waits for sign-in and prints the device code to the server's stderr; if your MCP client cannot show that output, use `npm run auth` instead. Ordinary requests do not start an interactive flow: they report when sign-in is required. After a successful sign-in with the same OS user, retry the request.
 
-4. After successful authentication, you can start using OneNote with your AI assistant
+This uses the existing Microsoft Graph Explorer client ID. The account from the last successful sign-in is used for subsequent requests. Running `npm run auth` may reuse that account without prompting; it is not an account-switching command.
+
+### Legacy access tokens
+
+The old `.access-token.txt` file is not a renewable credential and is ignored by default. It is not deleted or changed; you may remove it yourself after signing in if it is no longer needed.
+
+To explicitly use a manually supplied, nonrenewable token, set `ONENOTE_AUTH_MODE=legacy` in the MCP server environment or shell. The existing `.access-token.txt` file takes precedence over `GRAPH_ACCESS_TOKEN`; the file may contain a raw token or the previous JSON format. Renew or replace the token yourself when it expires. Device-code sign-in is disabled in this mode: unset `ONENOTE_AUTH_MODE` to return to the renewable default. The `saveAccessToken` tool cannot receive a token and must not be used.
 
 ## Available MCP Tools
 
@@ -224,12 +226,14 @@ node read-all-pages.js
 
 - If authentication fails, make sure you're using a modern browser without tracking prevention
 - Try clearing browser cookies and cache
-- If you get "expired_token" errors, restart the authentication process
-- If a token was obtained before the permission change, run `authenticate` again to obtain a token with `Notes.ReadWrite`, which supports personal Microsoft accounts. If you use `npm run auth` while the MCP server is running, restart the server to load the new token.
+- If sign-in is required, run `npm run auth` under the same OS user as the server, complete any device-code prompt, and retry.
+- The protected cache requires the OS credential store: Windows credential protection, macOS Keychain, or Linux Secret Service/libsecret. If secure storage is unavailable or locked, resolve the storage error; the server does not fall back to plaintext.
+- If using legacy mode, expired tokens must be replaced manually; run device-code authentication in the default mode for automatic renewal.
+- Permission or consent errors may require administrator approval and are not necessarily token-expiry errors.
 
 ### Server Won't Start
 
-- Verify Node.js is installed (version 16+): `node --version`
+- Verify Node.js is installed: `node --version`
 - Make sure all dependencies are installed: `npm install`
 - Check that the TypeScript SDK was built correctly
 
@@ -241,9 +245,9 @@ node read-all-pages.js
 
 ## Security Notes
 
-- Authentication tokens are stored locally in `.access-token.txt`
-- Tokens grant access to your OneNote data, so keep them secure
-- Tokens expire after some time, requiring re-authentication
+- Renewable credentials are stored in an OS-protected token cache; the selected account record is stored in the OS credential store. These credentials grant access to your OneNote data.
+- Access tokens are short-lived. Refresh credentials are longer-lived but can be revoked, and sign-in can be required again.
+- Legacy mode uses an access token stored in `.access-token.txt` or `GRAPH_ACCESS_TOKEN`; protect it and never share it.
 - No Azure setup or API keys are required
 
 ## Credits

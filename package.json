@@ -7,20 +7,26 @@
   "scripts": {
     "start": "node onenote-mcp.mjs",
     "auth": "node authenticate.js",
+    "test": "node --test",
     "list-notebooks": "node simple-onenote.js",
     "list-sections": "node list-sections.js",
     "list-pages": "node list-pages.js",
     "create-page": "node create-page.js"
   },
   "dependencies": {
-    "@azure/identity": "^2.1.0",
+    "@azure/identity": "4.7.0",
+    "@azure/identity-cache-persistence": "1.2.0",
     "@azure/msal-node": "^3.5.0",
     "@microsoft/microsoft-graph-client": "^3.0.7",
     "@modelcontextprotocol/sdk": "^1.10.0",
     "dotenv": "^16.0.0",
     "jsdom": "^26.0.0",
+    "keytar": "7.9.0",
     "node-fetch": "^3.3.2",
     "open": "^10.1.0"
+  },
+  "overrides": {
+    "@azure/abort-controller": "2.1.2"
   },
   "keywords": [
     "mcp",
