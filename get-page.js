@@ -1,16 +1,6 @@
 #!/usr/bin/env node
 
-import { Client } from '@microsoft/microsoft-graph-client';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-// Get current directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Path for storing the access token
-const tokenFilePath = path.join(__dirname, '.access-token.txt');
+import { authentication } from './auth.js';
 
 // Get the page title from command line
 const pageTitle = process.argv[2];
@@ -19,40 +9,10 @@ if (!pageTitle) {
   process.exit(1);
 }
 
-// Function to read the access token
-function getAccessToken() {
-  try {
-    const tokenData = fs.readFileSync(tokenFilePath, 'utf8');
-    try {
-      // Try to parse as JSON first (new format)
-      const parsedToken = JSON.parse(tokenData);
-      return parsedToken.token;
-    } catch (parseError) {
-      // Fall back to using the raw token (old format)
-      return tokenData;
-    }
-  } catch (error) {
-    console.error('Error reading token:', error);
-    return null;
-  }
-}
-
 // Main function
 async function getPageContent() {
   try {
-    // Get the access token
-    const accessToken = getAccessToken();
-    if (!accessToken) {
-      console.error('No access token found');
-      return;
-    }
-    
-    // Initialize Graph client
-    const client = Client.init({
-      authProvider: (done) => {
-        done(null, accessToken);
-      }
-    });
+    const client = authentication.createGraphClient();
     
     // Get all pages
     console.log(`Searching for page with title: "${pageTitle}"...`);
@@ -81,11 +41,7 @@ async function getPageContent() {
     const url = `https://graph.microsoft.com/v1.0/me/onenote/pages/${page.id}/content`;
     console.log(`Fetching content from: ${url}`);
     
-    const response = await fetch(url, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`
-      }
-    });
+    const response = await authentication.fetchPageContent(url);
     
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status} ${response.statusText}`);
@@ -106,6 +62,7 @@ async function getPageContent() {
     
   } catch (error) {
     console.error('Error:', error);
+    process.exitCode = 1;
   }
 }
 
